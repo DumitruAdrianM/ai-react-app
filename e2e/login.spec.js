@@ -24,7 +24,7 @@ test.describe('Login Form', () => {
     ]);
 
     await expect(page.getByRole('button', { name: /logging in/i })).toBeDisabled();
-    await page.waitForTimeout(300); // Wait mock for reload
+    await page.waitForTimeout(300);
     const storedJwt = await page.evaluate(() => localStorage.getItem('jwt'));
     expect(storedJwt).toBe('mock-jwt-token');
   });
@@ -50,13 +50,11 @@ test.describe('Login Form', () => {
     await page.fill('input#password', 'pass123');
 
     await page.route('/api/login', async (route) => {
-      // Delay response for visible loading
       await new Promise(resolve => setTimeout(resolve, 500));
       route.fulfill({ status: 200, body: JSON.stringify({ token: 'jwt' }) });
     });
 
     await page.click('button[type="submit"]');
-
     await expect(page.getByText(/logging in/i)).toBeVisible();
   });
 });

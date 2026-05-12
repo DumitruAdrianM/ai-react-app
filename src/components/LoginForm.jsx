@@ -1,72 +1,76 @@
 import React, { useState } from 'react';
 import './LoginForm.css';
 
-const LoginForm = () => {
+function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState('');
 
-  const handleSubmit = async (e) => {
+  const handleChange = e => {
+    if (error) setError('');
+    if (e.target.name === 'email') setEmail(e.target.value);
+    if (e.target.name === 'password') setPassword(e.target.value);
+  };
+
+  const handleSubmit = async e => {
     e.preventDefault();
     setLoading(true);
-    setError(null);
+    setError('');
     try {
       const response = await fetch('/api/login', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
       });
-      if (!response.ok) {
-        throw new Error('Invalid email or password.');
-      }
       const data = await response.json();
-      if (data && data.token) {
-        window.localStorage.setItem('jwt', data.token);
+      if (response.ok && data.token) {
+        localStorage.setItem('jwt', data.token);
       } else {
-        throw new Error('Token not found.');
+        setError(data.message || 'Login failed');
+        localStorage.removeItem('jwt');
       }
-      // Optionally redirect or update UI for logged-in state
     } catch (err) {
-      setError(err.message || 'Login failed.');
-    } finally {
-      setLoading(false);
+      setError('Network error, please try again.');
+      localStorage.removeItem('jwt');
     }
+    setLoading(false);
   };
 
   return (
-    <form className="login-form" onSubmit={handleSubmit} aria-busy={loading}>
-      <h2>Login</h2>
-      <div className="form-group">
+    <form className="login-form" onSubmit={handleSubmit} aria-label="Login form">
+      <div className="login-group">
         <label htmlFor="email">Email</label>
         <input
           id="email"
+          name="email"
           type="email"
-          value={email}
-          onChange={e => setEmail(e.target.value)}
-          disabled={loading}
           autoComplete="username"
+          value={email}
+          onChange={handleChange}
           required
+          disabled={loading}
         />
       </div>
-      <div className="form-group">
+      <div className="login-group">
         <label htmlFor="password">Password</label>
         <input
           id="password"
+          name="password"
           type="password"
-          value={password}
-          onChange={e => setPassword(e.target.value)}
-          disabled={loading}
           autoComplete="current-password"
+          value={password}
+          onChange={handleChange}
           required
+          disabled={loading}
         />
       </div>
-      {error && <div className="error">{error}</div>}
-      <button type="submit" disabled={loading}>{loading ? 'Logging in...' : 'Login'}</button>
+      {error && <div className="error" role="alert">{error}</div>}
+      <button type="submit" disabled={loading || !email || !password}>
+        {loading ? 'Logging in...' : 'Login'}
+      </button>
     </form>
   );
-};
+}
 
 export default LoginForm;
