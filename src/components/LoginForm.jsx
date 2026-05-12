@@ -8,56 +8,62 @@ const LoginForm = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setError('');
+    setLoading(true);
     try {
-      const response = await fetch('/api/auth/login', {
+      const response = await fetch('/api/login', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, password }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
       });
+      const data = await response.json();
       if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.message || 'Authentication failed');
+        setError(data.message || 'Login failed');
+        setLoading(false);
+        return;
       }
-      const { token } = await response.json();
-      localStorage.setItem('jwt', token);
-      // Optionally redirect or reload here
+      if (data.token) {
+        localStorage.setItem('jwt', data.token);
+        setLoading(false);
+        window.location.reload();
+      } else {
+        setError('Invalid response');
+        setLoading(false);
+      }
     } catch (err) {
-      setError(err.message);
-    } finally {
+      setError('Server error');
       setLoading(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="login-form">
-      <div className="form-group">
+    <form className="login-form" onSubmit={handleSubmit}>
+      <div>
         <label htmlFor="email">Email</label>
         <input
-          type="email"
           id="email"
+          type="email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={e => setEmail(e.target.value)}
+          autoComplete="username"
           required
-          autoComplete="email"
         />
       </div>
-      <div className="form-group">
+
+      <div>
         <label htmlFor="password">Password</label>
         <input
-          type="password"
           id="password"
+          type="password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
+          onChange={e => setPassword(e.target.value)}
           autoComplete="current-password"
+          required
         />
       </div>
-      {error && <div className="error-message">{error}</div>}
-      <button type="submit" disabled={loading} className="submit-btn">
+
+      {error && <div className="error">{error}</div>}
+      <button type="submit" disabled={loading}>
         {loading ? 'Logging in...' : 'Login'}
       </button>
     </form>

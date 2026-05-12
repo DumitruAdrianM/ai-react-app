@@ -1,0 +1,6 @@
+.login-form { max-width: 320px; margin: 2rem auto; padding: 2rem; border: 1px solid #ddd; border-radius: 8px; background: #fff; display: flex; flex-direction: column; }
+.login-form label { margin-bottom: 0.2rem; font-weight: 500; }
+.login-form input { padding: 0.5rem; margin-bottom: 1rem; border: 1px solid #ccc; border-radius: 4px; }
+.login-form button { padding: 0.6rem; border: none; background: #1976d2; color: #fff; border-radius: 4px; font-weight: 600; cursor: pointer; }
+.login-form button[disabled] { background: #aaa; cursor: default; }
+.login-form .error { color: #d32f2f; margin-bottom: 1rem; font-size: 0.95rem; }
