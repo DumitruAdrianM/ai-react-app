@@ -1,72 +1,60 @@
 .login-form {
   width: 320px;
-  margin: 64px auto;
+  margin: 32px auto 0 auto;
   background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 2px 16px rgba(0,0,0,0.06);
-  padding: 32px 24px 24px 24px;
+  border-radius: 6px;
+  box-shadow: 0 2px 16px #ececf7ee;
+  padding: 32px 32px 24px 32px;
   display: flex;
   flex-direction: column;
+  gap: 20px;
 }
-
-.login-group {
-  margin-bottom: 18px;
+.form-group {
   display: flex;
   flex-direction: column;
+  gap: 7px;
 }
-
-.login-group label {
-  font-size: 0.95rem;
-  margin-bottom: 7px;
-  color: #333;
+.login-form label {
+  font-size: 14px;
+  font-weight: 600;
 }
-
-.login-group input {
-  padding: 9px 12px;
-  border: 1px solid #bbb;
+.login-form input {
+  font-size: 15px;
+  padding: 8px 8px 8px 12px;
   border-radius: 4px;
-  font-size: 1rem;
-  transition: border-color 0.2s;
+  border: 1px solid #bdbddd;
+  background: #f5f5fa;
+  transition: border .15s linear;
 }
-
-.login-group input:disabled {
-  background: #f4f4f4;
-  color: #aaa;
+.login-form input:disabled {
+  opacity: 0.7;
 }
-
-.error {
-  color: #bc3646;
-  margin-bottom: 12px;
+.login-form input:focus {
+  border: 1px solid #8181e6;
+  outline: none;
+}
+.login-form .error {
+  color: #b51930;
+  margin-bottom: 6px;
+  font-size: 14px;
   background: #ffebe9;
-  padding: 8px 14px;
-  border-radius: 3px;
-  font-size: 0.98rem;
-  border: 1.5px solid #ffc2c2;
-  font-weight: 500;
+  border-radius: 4px;
+  padding: 8px 12px;
 }
-
-button[type="submit"] {
-  background: #0069d9;
+.login-form button[type="submit"] {
+  background: linear-gradient(94deg,#2b2df7,#8385ff 100%);
   color: #fff;
   border: none;
-  padding: 10px 0;
+  font-size: 15px;
+  font-weight: bold;
+  padding: 10px 0 10px 0;
   border-radius: 4px;
-  font-size: 1.1rem;
+  margin-top: 10px;
   cursor: pointer;
-  transition: background 0.18s;
-  font-weight: 600;
-  letter-spacing: 0.2px;
+  transition: background .14s;
 }
-
-button[type="submit"]:disabled {
-  background: #8db4e0;
+.login-form button[type="submit"]:disabled {
+  background: #cbcbec;
   cursor: not-allowed;
-}
-
-.app-container {
-  min-height: 100vh;
-  background: #eef3f7;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  color: #a2a2b7;
 }

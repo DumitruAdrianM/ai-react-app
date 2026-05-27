@@ -1,76 +1,81 @@
 import React, { useState } from 'react';
-import './LoginForm.css';
 
-function LoginForm() {
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export default function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleChange = e => {
-    if (error) setError('');
-    if (e.target.name === 'email') setEmail(e.target.value);
-    if (e.target.name === 'password') setPassword(e.target.value);
-  };
-
-  const handleSubmit = async e => {
+  const onSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setError('');
+    setLoading(true);
     try {
-      const response = await fetch('/api/login', {
+      const resp = await fetch('/api/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({ email, password })
       });
-      const data = await response.json();
-      if (response.ok && data.token) {
+      const data = await resp.json();
+      if (!resp.ok) {
+        setError(data && data.message ? data.message : 'Login failed.');
+        setLoading(false);
+        localStorage.removeItem('jwt');
+        return;
+      }
+      if (data && data.token) {
         localStorage.setItem('jwt', data.token);
+        setError('');
       } else {
-        setError(data.message || 'Login failed');
+        setError('Missing token in response.');
         localStorage.removeItem('jwt');
       }
-    } catch (err) {
-      setError('Network error, please try again.');
+      setLoading(false);
+    } catch (e) {
+      setError('Login failed.');
+      setLoading(false);
       localStorage.removeItem('jwt');
     }
-    setLoading(false);
   };
 
+  const valid = EMAIL_REGEX.test(email) && password.length > 0 && !loading;
+
   return (
-    <form className="login-form" onSubmit={handleSubmit} aria-label="Login form">
-      <div className="login-group">
+    <form className="login-form" onSubmit={onSubmit} autoComplete="off">
+      <div className="form-group">
         <label htmlFor="email">Email</label>
         <input
           id="email"
-          name="email"
           type="email"
           autoComplete="username"
           value={email}
-          onChange={handleChange}
-          required
           disabled={loading}
+          onChange={e => setEmail(e.target.value)}
+          required
         />
       </div>
-      <div className="login-group">
+      <div className="form-group">
         <label htmlFor="password">Password</label>
         <input
           id="password"
-          name="password"
           type="password"
           autoComplete="current-password"
           value={password}
-          onChange={handleChange}
-          required
           disabled={loading}
+          onChange={e => setPassword(e.target.value)}
+          required
         />
       </div>
-      {error && <div className="error" role="alert">{error}</div>}
-      <button type="submit" disabled={loading || !email || !password}>
+      {error && (
+        <div role="alert" className="error">{error}</div>
+      )}
+      <button type="submit" disabled={!valid}>
         {loading ? 'Logging in...' : 'Login'}
       </button>
     </form>
   );
 }
-
-export default LoginForm;
