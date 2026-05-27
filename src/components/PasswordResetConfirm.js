@@ -1,79 +1,99 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import './PasswordResetConfirm.css';
 
 function getTokenFromQuery() {
-  try {
-    const params = new URLSearchParams(window.location.search);
-    return params.get('token') || '';
-  } catch {
-    return '';
-  }
+  const m = window.location.search.match(/[?&]token=([^&]+)/);
+  return m ? decodeURIComponent(m[1]) : '';
 }
 
-export default function PasswordResetConfirm() {
+function PasswordResetConfirm() {
   const [password, setPassword] = useState('');
-  const [token, setToken] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [confirmation, setConfirmation] = useState(false);
+  const token = getTokenFromQuery();
 
-  useEffect(() => {
-    setToken(getTokenFromQuery());
-  }, []);
+  const disabled = submitting || confirmation;
 
-  // Only enable submit for non-blank, non-whitespace-only password
-  const passwordIsValid = password.trim().length > 0;
-  const canSubmit = !loading && passwordIsValid && token.length > 0 && !success;
-
-  const handleSubmit = async (e) => {
+  async function handleSubmit(e) {
     e.preventDefault();
-    if (!canSubmit) return;
-    setLoading(true);
+    if (disabled) return;
     setError('');
+    setSubmitting(true);
     try {
       const res = await fetch('/api/password-reset-confirm', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, password })
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ token, password }),
       });
-      if (res.ok) {
-        setSuccess(true);
-      } else {
-        const data = await res.json().catch(() => ({}));
-        setError(data && data.message ? data.message : 'Reset failed.');
-        setSuccess(false);
+      if (!res.ok) {
+        let msg = 'Network error.';
+        try {
+          const j = await res.json();
+          if (j && j.message) msg = j.message;
+        } catch {}
+        setError(msg);
+        setSubmitting(false);
+        return;
       }
-    } catch (e) {
+      setConfirmation(true);
+      setSubmitting(false);
+    } catch (err) {
       setError('Network error.');
-      setSuccess(false);
-    } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
-  };
+  }
+
+  const btnDisabled = disabled || !password.trim();
 
   return (
-    <div className="password-reset-confirm-container">
-      <form className="password-reset-confirm-form" onSubmit={handleSubmit}>
-        <h2>Reset Your Password</h2>
-        <label htmlFor="prc-password">New Password</label>
-        <input
-          id="prc-password"
-          type="password"
-          autoComplete="new-password"
-          value={password}
-          disabled={loading || success}
-          onChange={e => setPassword(e.target.value)}
-          placeholder="Enter your new password"
-        />
-        {error && <div className="error" role="alert">{error}</div>}
-        {success && <div className="confirmation">Your password has been reset successfully.</div>}
-        <button
-          type="submit"
-          disabled={!canSubmit}
-        >
-          {loading ? 'Resetting...' : 'Reset Password'}
-        </button>
-      </form>
-    </div>
+    <form className="password-reset-confirm-form" onSubmit={handleSubmit}>
+      <h2>Set a New Password</h2>
+      {confirmation ? (
+        <>
+          <div className="confirmation">Your password has been reset. You may now log in.</div>
+          <button
+            type="submit"
+            disabled
+            style={{ display: 'block', width: '100%' }}
+            aria-disabled="true"
+          >
+            Reset Password
+          </button>
+          <input
+            id="prc-password"
+            type="password"
+            value={password}
+            disabled
+            style={{ display: 'none' }}
+            readOnly
+          />
+        </>
+      ) : (
+        <>
+          <label htmlFor="prc-password">New Password</label>
+          <input
+            id="prc-password"
+            type="password"
+            disabled={disabled}
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            autoComplete="new-password"
+            required
+          />
+          <button
+            type="submit"
+            disabled={btnDisabled}
+          >
+            {submitting ? 'Resetting...' : 'Reset Password'}
+          </button>
+          {error && <div className="error" role="alert">{error}</div>}
+        </>
+      )}
+    </form>
   );
 }
+
+export default PasswordResetConfirm;

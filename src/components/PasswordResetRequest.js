@@ -1,69 +1,95 @@
 import React, { useState } from 'react';
 import './PasswordResetRequest.css';
 
-export default function PasswordResetRequest() {
+function PasswordResetRequest() {
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
+  const [confirmation, setConfirmation] = useState(false);
 
-  const canSubmit = !submitting && !success && email.trim() !== '';
+  const disabled = submitting || confirmation;
 
-  async function onSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    if (!canSubmit) return;
-    setSubmitting(true);
+    if (disabled) return;
     setError('');
+    setSubmitting(true);
     try {
       const res = await fetch('/api/password-reset-request', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim() })
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email: email.trim() }),
       });
-      if (res.ok) {
-        setSuccess(true);
-      } else {
-        let data = null;
+      if (!res.ok) {
+        let msg = 'Unable to process request.';
         try {
-          data = await res.json();
+          const j = await res.json();
+          if (j && j.message) msg = j.message;
         } catch {}
-        setError((data && data.message) || 'Unable to process request.');
+        setError(msg);
+        setSubmitting(false);
+        return;
       }
-    } catch {
+      setConfirmation(true);
+      setSubmitting(false);
+    } catch (err) {
       setError('Unable to process request.');
-    } finally {
       setSubmitting(false);
     }
   }
 
+  const btnDisabled = disabled || !email.trim();
+
   return (
-    <form className="password-reset-form" onSubmit={onSubmit} aria-label="password reset request">
-      <h2>Password Reset</h2>
-      <label htmlFor="prr-email">Email</label>
-      <input
-        id="prr-email"
-        type="email"
-        value={email}
-        disabled={submitting || success}
-        autoComplete="email"
-        onChange={e => setEmail(e.target.value)}
-        placeholder="your@email.com"
-      />
-      <button
-        type="submit"
-        disabled={!canSubmit}
-        aria-busy={submitting}
-      >
-        {submitting ? 'Sending...' : 'Send Password Reset Link'}
-      </button>
-      {success && (
-        <div className="confirmation" role="status">
-          A password reset link has been sent if the address is registered.
-        </div>
-      )}
-      {error && (
-        <div className="error" role="alert">{error}</div>
+    <form className="password-reset-form" onSubmit={handleSubmit}>
+      <h2>Reset your password</h2>
+      {confirmation ? (
+        <>
+          <div className="confirmation">A password reset link has been sent if the email exists in our system.</div>
+          <button
+            type="submit"
+            disabled
+            style={{ display: 'block', width: '100%' }}
+            aria-disabled="true"
+          >
+            Send password reset link
+          </button>
+          <input
+            id="prr-email"
+            type="email"
+            value={email}
+            disabled
+            style={{ display: 'none' }}
+            readOnly
+          />
+        </>
+      ) : (
+        <>
+          <label htmlFor="prr-email">Email address</label>
+          <input
+            autoFocus
+            id="prr-email"
+            type="email"
+            disabled={disabled}
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+            autoComplete="email"
+            required
+          />
+          <button
+            type="submit"
+            disabled={btnDisabled}
+            aria-busy={submitting || undefined}
+          >
+            {submitting ? 'Sending...' : 'Send password reset link'}
+          </button>
+          {error && <div className="error" role="alert">{error}</div>}
+        </>
       )}
     </form>
   );
 }
+
+export default PasswordResetRequest;
