@@ -1,0 +1,41 @@
+.login-form label {
+  display: block;
+  margin-bottom: 3px;
+  color: #222;
+}
+
+.login-form input {
+  border: 1px solid #ccd8e2;
+  border-radius: 4px;
+  background: #fafbfc;
+  padding: 7px 10px;
+  transition: border 0.15s;
+  outline: none;
+  margin-bottom: 2px;
+}
+
+.login-form input:focus {
+  border-color: #6393f7;
+  background: #fff;
+}
+
+.login-form button[type="submit"] {
+  background: #3066e5;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.13s;
+}
+.login-form button[type="submit"]:hover:enabled {
+  background: #22488f;
+}
+.login-form button:disabled {
+  opacity: 0.68;
+  cursor: not-allowed;
+}
+.login-form .error {
+  color: #d32f2f;
+  font-weight: 500;
+}
