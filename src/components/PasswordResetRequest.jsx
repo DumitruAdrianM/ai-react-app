@@ -1,58 +1,68 @@
-import React, { useState } from "react";
+import React, { useState } from 'react';
+import './PasswordResetRequest.css';
 
-function PasswordResetRequest() {
-  const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [error, setError] = useState("");
+export default function PasswordResetRequest() {
+  const [email, setEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = async (e) => {
+  const valid = email.trim().length > 0;
+
+  async function handleSubmit(e) {
     e.preventDefault();
-    setError("");
-    setLoading(true);
-    setSuccess(false);
+    if (!valid || submitting || done) return;
+    setSubmitting(true);
+    setError('');
     try {
-      const resp = await fetch("/api/auth/request-password-reset", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+      const res = await fetch('/api/password-reset-request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim() })
       });
-      if (!resp.ok) {
-        const data = await resp.json().catch(() => ({}));
-        throw new Error(data.message || "Request failed");
+      if (res.ok) {
+        setDone(true);
+      } else {
+        let msg = 'Unable to process request.';
+        try {
+          const data = await res.json();
+          if (data && typeof data.message === 'string') msg = data.message;
+        } catch { /* ignore */ }
+        setError(msg);
       }
-      setSuccess(true);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
+    } catch (ex) {
+      setError('Unable to process request.');
     }
-  };
+    setSubmitting(false);
+  }
 
   return (
-    <div className="password-reset-request">
-      <h2>Request Password Reset</h2>
-      {success ? (
-        <div className="success">Check your email for password reset instructions.</div>
-      ) : (
-        <form onSubmit={handleSubmit}>
-          <label htmlFor="reset-email">Email:</label>
-          <input
-            id="reset-email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            disabled={loading}
-          />
-          <button type="submit" disabled={loading}>
-            {loading ? "Sending..." : "Send Reset Link"}
-          </button>
-          {error && <div className="error">{error}</div>}
-        </form>
-      )}
-    </div>
+    <form className="password-reset-form" onSubmit={handleSubmit} aria-label="Password Reset Request">
+      <h2>Password Reset</h2>
+      <div className="prr-field-group">
+        <label htmlFor="prr-email">Email</label>
+        <input
+          id="prr-email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={e => setEmail(e.target.value)}
+          disabled={submitting || done}
+          aria-disabled={submitting || done}
+          required
+        />
+      </div>
+      {error && <div className="error" role="alert">{error}</div>}
+      {done ? (
+        <div className="confirmation">A password reset link has been sent to your email if it exists in our system.</div>
+      ) : null}
+      <button
+        type="submit"
+        disabled={!valid || submitting || done}
+        aria-disabled={!valid || submitting || done}
+      >
+        {submitting ? 'Sending...' : 'Send Password Reset Link'}
+      </button>
+    </form>
   );
 }
-
-export default PasswordResetRequest;
