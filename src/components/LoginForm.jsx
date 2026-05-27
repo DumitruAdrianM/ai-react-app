@@ -1,67 +1,81 @@
 import React, { useState } from 'react';
 
-const LoginForm = () => {
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export default function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = async (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setError('');
+    setLoading(true);
     try {
-      const response = await fetch('/api/auth/login', {
+      const resp = await fetch('/api/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password })
       });
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.message || 'Authentication failed');
+      const data = await resp.json();
+      if (!resp.ok) {
+        setError(data && data.message ? data.message : 'Login failed.');
+        setLoading(false);
+        localStorage.removeItem('jwt');
+        return;
       }
-      const { token } = await response.json();
-      localStorage.setItem('jwt', token);
-      // Optionally redirect or reload here
-    } catch (err) {
-      setError(err.message);
-    } finally {
+      if (data && data.token) {
+        localStorage.setItem('jwt', data.token);
+        setError('');
+      } else {
+        setError('Missing token in response.');
+        localStorage.removeItem('jwt');
+      }
       setLoading(false);
+    } catch (e) {
+      setError('Login failed.');
+      setLoading(false);
+      localStorage.removeItem('jwt');
     }
   };
 
+  const valid = EMAIL_REGEX.test(email) && password.length > 0 && !loading;
+
   return (
-    <form onSubmit={handleSubmit} className="login-form">
+    <form className="login-form" onSubmit={onSubmit} autoComplete="off">
       <div className="form-group">
         <label htmlFor="email">Email</label>
         <input
-          type="email"
           id="email"
+          type="email"
+          autoComplete="username"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          disabled={loading}
+          onChange={e => setEmail(e.target.value)}
           required
-          autoComplete="email"
         />
       </div>
       <div className="form-group">
         <label htmlFor="password">Password</label>
         <input
-          type="password"
           id="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
+          type="password"
           autoComplete="current-password"
+          value={password}
+          disabled={loading}
+          onChange={e => setPassword(e.target.value)}
+          required
         />
       </div>
-      {error && <div className="error-message">{error}</div>}
-      <button type="submit" disabled={loading} className="submit-btn">
+      {error && (
+        <div role="alert" className="error">{error}</div>
+      )}
+      <button type="submit" disabled={!valid}>
         {loading ? 'Logging in...' : 'Login'}
       </button>
     </form>
   );
-};
-
-export default LoginForm;
+}
