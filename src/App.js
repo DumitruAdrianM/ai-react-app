@@ -1,25 +1,36 @@
-import logo from './logo.svg';
+import React from 'react';
+import Login from './pages/Login';
 import './App.css';
 
-function App() {
+function Home() {
+  const goToLogin = (e) => {
+    e.preventDefault();
+    window.history.pushState({}, '', '/login');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  };
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div className="App" style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ textAlign: 'center' }}>
+        <h1>Welcome</h1>
+        <a href="/login" onClick={goToLogin} className="App-link">Go to Login</a>
+      </div>
     </div>
   );
+}
+
+function App() {
+  const [path, setPath] = React.useState(window.location.pathname);
+
+  React.useEffect(() => {
+    const onPop = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  if (path === '/login') {
+    return <Login />;
+  }
+  return <Home />;
 }
 
 export default App;
