@@ -1,7 +1,21 @@
+import React from 'react';
 import logo from './logo.svg';
 import './App.css';
+import Login from './pages/Login';
 
 function App() {
+  const [path, setPath] = React.useState(window.location.pathname);
+
+  React.useEffect(() => {
+    const onPopState = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  if (path === '/login') {
+    return <Login />;
+  }
+
   return (
     <div className="App">
       <header className="App-header">

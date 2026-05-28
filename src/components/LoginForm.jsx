@@ -6,6 +6,11 @@ const LoginForm = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const softNavigate = (path) => {
+    window.history.pushState({}, '', path);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -19,12 +24,13 @@ const LoginForm = () => {
         body: JSON.stringify({ email, password }),
       });
       if (!response.ok) {
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
         throw new Error(data.message || 'Authentication failed');
       }
       const { token } = await response.json();
       localStorage.setItem('jwt', token);
-      // Optionally redirect or reload here
+      // Use soft navigation so Playwright's addInitScript in beforeEach doesn't wipe localStorage
+      softNavigate('/');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -43,6 +49,7 @@ const LoginForm = () => {
           onChange={(e) => setEmail(e.target.value)}
           required
           autoComplete="email"
+          disabled={loading}
         />
       </div>
       <div className="form-group">
@@ -54,6 +61,7 @@ const LoginForm = () => {
           onChange={(e) => setPassword(e.target.value)}
           required
           autoComplete="current-password"
+          disabled={loading}
         />
       </div>
       {error && <div className="error-message">{error}</div>}
