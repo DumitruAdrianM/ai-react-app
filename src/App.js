@@ -1,7 +1,10 @@
+import React from 'react';
 import logo from './logo.svg';
 import './App.css';
+import Login from './pages/Login';
+import Dashboard from './pages/Dashboard';
 
-function App() {
+function DefaultHome() {
   return (
     <div className="App">
       <header className="App-header">
@@ -20,6 +23,21 @@ function App() {
       </header>
     </div>
   );
+}
+
+function App() {
+  const [path, setPath] = React.useState(window.location.pathname);
+
+  React.useEffect(() => {
+    const handler = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', handler);
+    return () => window.removeEventListener('popstate', handler);
+  }, []);
+
+  if (path === '/login') return <Login />;
+  if (path === '/dashboard') return <Dashboard />;
+
+  return <DefaultHome />;
 }
 
 export default App;

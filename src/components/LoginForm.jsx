@@ -19,12 +19,15 @@ const LoginForm = () => {
         body: JSON.stringify({ email, password }),
       });
       if (!response.ok) {
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
         throw new Error(data.message || 'Authentication failed');
       }
       const { token } = await response.json();
+      if (!token) throw new Error('Invalid server response');
       localStorage.setItem('jwt', token);
-      // Optionally redirect or reload here
+      // Redirect to dashboard and notify the app's simple router
+      window.history.pushState({}, '', '/dashboard');
+      window.dispatchEvent(new PopStateEvent('popstate'));
     } catch (err) {
       setError(err.message);
     } finally {
