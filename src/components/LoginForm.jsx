@@ -24,7 +24,11 @@ const LoginForm = () => {
       }
       const { token } = await response.json();
       localStorage.setItem('jwt', token);
-      // Optionally redirect or reload here
+      // Redirect to a protected page after successful login
+      if (window.location.pathname !== '/dashboard') {
+        window.history.pushState({}, '', '/dashboard');
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      }
     } catch (err) {
       setError(err.message);
     } finally {
