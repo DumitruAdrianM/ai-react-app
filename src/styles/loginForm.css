@@ -1,50 +1,8 @@
-.login-form {
-  width: 100%;
-  max-width: 320px;
-  margin: 0 auto;
-  padding: 2rem;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 6px 24px rgba(0,0,0,0.04);
-}
-.form-group {
-  margin-bottom: 1.5rem;
-}
-.form-group label {
-  display: block;
-  margin-bottom: 0.4rem;
-  font-weight: 500;
-}
-.form-group input {
-  width: 100%;
-  padding: 0.7rem;
-  box-sizing: border-box;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 1rem;
-}
-.submit-btn {
-  width: 100%;
-  padding: 0.7rem;
-  border: none;
-  border-radius: 4px;
-  background-color: #1976d2;
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-.submit-btn:disabled {
-  background: #90caf9;
-  cursor: not-allowed;
-}
-.error-message {
-  color: #d32f2f;
-  background: #fff4f4;
-  padding: 0.75rem;
-  border-radius: 4px;
-  margin-bottom: 1rem;
-  font-size: 0.95rem;
-}
+.login-page { font-family: sans-serif; }
+.login-form { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 24px; width: 100%; max-width: 360px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+.form-group { margin-bottom: 16px; display: flex; flex-direction: column; }
+.form-group label { font-size: 14px; color: #374151; margin-bottom: 6px; }
+.form-group input { padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; }
+.submit-btn { width: 100%; padding: 10px 12px; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
+.submit-btn[disabled] { opacity: 0.7; cursor: not-allowed; }
+.error-message { margin-top: 8px; color: #b91c1c; font-size: 14px; }
