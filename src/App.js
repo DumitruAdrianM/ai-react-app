@@ -1,7 +1,25 @@
+import React from 'react';
 import logo from './logo.svg';
 import './App.css';
+import PasswordResetRequest from './components/PasswordResetRequest';
 
 function App() {
+  const [path, setPath] = React.useState(window.location.pathname);
+
+  React.useEffect(() => {
+    const h = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', h);
+    return () => window.removeEventListener('popstate', h);
+  }, []);
+
+  if (path === '/password-reset') {
+    return (
+      <div className="App">
+        <PasswordResetRequest />
+      </div>
+    );
+  }
+
   return (
     <div className="App">
       <header className="App-header">
